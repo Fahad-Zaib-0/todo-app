@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple To-Do App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      width: 350px;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    #taskInput {
+      width: 70%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 8px 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+    }
+
+    li {
+      background: #f9f9f9;
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      color: gray;
+      background: #e6e6e6;
+    }
+
+    .actions button {
+      background: #ff4d4d;
+      margin-left: 5px;
+    }
+
+    .actions button.edit {
+      background: #28a745;
+    }
+
+    .clear {
+      background: #6c757d;
+      width: 100%;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Simple To-Do App</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter a task...">
+    <button id="addBtn">Add</button>
+
+    <ul id="taskList"></ul>
+
+    <button class="clear" id="clearAll">Clear All</button>
+  </div>
+
+  <script>
+    // ===== Variables =====
+    const input = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const list = document.getElementById("taskList");
+    const clearAll = document.getElementById("clearAll");
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    // ===== Render Tasks =====
+    function renderTasks() {
+      list.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        // if (task.completed) li.classList.add("completed");
+
+        li.innerHTML = `
+         <span onclick="toggleComplete(${index})">${task.text}</span>
+          <div class="actions">
+            <button class="edit" onclick="editTask(${index})">EDIT</button>
+            <button onclick="deleteTask(${index})">DELETE</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+      saveTasks();
+    }
+
+    // ===== Add Task =====
+    addBtn.addEventListener("click", () => {
+      const text = input.value.trim();
+      if (text === "") return alert("⚠️ Please enter a task!");
+
+      // Check duplicate (case-insensitive)
+      const duplicate = tasks.some(t => t.text.toLowerCase() === text.toLowerCase());
+      if (duplicate) return alert("⚠️ This task already exists!");
+
+      tasks.push({ text});
+      input.value = "";
+      renderTasks();
+    });
+
+    // ===== Toggle Complete =====
+    // function toggleComplete(index) {
+    //   tasks[index].completed = !tasks[index].completed;
+    //   renderTasks();
+    // }
+
+    // ===== Edit Task =====
+    function editTask(index) {
+      const newText = prompt("Edit your task:", tasks[index].text);
+      if (newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        renderTasks();
+      }
+    }
+
+    // ===== Delete Task =====
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    // ===== Clear All =====
+    clearAll.addEventListener("click", () => {
+      if (confirm("Are you sure you want to clear all tasks?")) {
+        tasks = [];
+        renderTasks();
+      }
+    });
+
+    // ===== Save to LocalStorage =====
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // ===== Initial Render =====
+    renderTasks();
+  </script>
+
+</body>
+</html>
